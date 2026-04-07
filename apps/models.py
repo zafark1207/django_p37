@@ -64,5 +64,56 @@ class ProductImage(Model):
 class Review(Model):
     title = CharField(max_length=255)
     comment = TextField()
+    product = ForeignKey('apps.Product', CASCADE, related_name='reviews')
     author = ForeignKey('auth.User', CASCADE, related_name='reviews')
     created_at = DateTimeField(auto_now=True)
+
+
+class Cart(Model):
+    user = ForeignKey('auth.User', CASCADE, related_name='carts')
+    product = ForeignKey('apps.Product', CASCADE, related_name='carts')
+    quantity = PositiveIntegerField(db_default=1)
+
+    class Meta:
+        unique_together = ('user', 'product')
+
+
+class Post(Model):
+    userId = ForeignKey('auth.User', CASCADE, related_name='posts')
+    title = CharField(max_length=255)
+    body = TextField()
+
+
+class Comment(Model):
+    postId = ForeignKey('apps.Post', CASCADE, related_name='comments')
+    name = CharField(max_length=255)
+    email = CharField(max_length=255)
+    body = TextField()
+
+
+class Album(Model):
+    userId = ForeignKey('auth.User', CASCADE, related_name='albums')
+    title = CharField(max_length=255)
+
+
+class Photo(Model):
+    albumId = ForeignKey('apps.Album', CASCADE, related_name='photos')
+    title = CharField(max_length=255)
+    url = CharField(max_length=255)
+    thumbnailUrl = CharField(max_length=255)
+
+
+class Todo(Model):
+    userId = ForeignKey('auth.User', CASCADE, related_name='todos')
+    title = CharField(max_length=255)
+    completed = SmallIntegerField(default=0)
+
+class Users(Model):
+    name = CharField(max_length=255)
+    username = CharField(max_length=255)
+    email = CharField(max_length=255)
+    address = JSONField(default=dict)
+    phone = CharField(max_length=255)
+    website = CharField(max_length=255)
+    company = JSONField(default=dict)
+
